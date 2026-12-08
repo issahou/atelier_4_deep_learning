@@ -1,36 +1,25 @@
 # Lab 4 – Deep Learning : AE, VAE et GAN (PyTorch)
 
-**Université Abdelmalek Essaadi – FST Tanger – Département Génie Informatique – Master MBD**
-**Module :** Deep Learning – **Encadrant :** Pr. Lotfi Elaachak
-**Étudiant(e) :** _à compléter (nom, prénom)_
 
 ## 1. Objectif
 
 Prendre en main PyTorch pour construire des architectures génératives : auto-encodeur (AE), auto-encodeur variationnel (VAE) et réseau antagoniste génératif (GAN).
 
-## 2. Contenu du dépôt
 
-| Fichier | Description |
-|---|---|
-| `Lab4_Part1_AE_VAE_MNIST.ipynb` | AE et VAE sur MNIST : recherche d'hyper-paramètres, entraînement, courbes, espace latent |
-| `Lab4_Part2_GAN_AbstractArt.ipynb` | DCGAN sur Abstract Art Gallery : entraînement, courbes G/D, génération, comparaison |
-| `figures/` | Figures exportées des notebooks et utilisées dans ce rapport |
-| `README.md` | Ce rapport |
 
-## 3. Exécution (Google Colab, GPU Tesla T4)
+## 2. Exécution (Google Colab, GPU Tesla T4)
 
 1. Ouvrir chaque notebook dans Colab et activer le GPU.
 2. Exécuter les cellules dans l'ordre. Les datasets sont téléchargés avec `kagglehub` :
    - MNIST : `hojjatk/mnist-dataset`
    - Abstract Art Gallery : `bryanb/abstract-art-gallery`
-3. Si Kaggle demande une authentification, renseigner `KAGGLE_USERNAME` et `KAGGLE_KEY`.
 
 ---
 
 ## 4. Partie 1 – AE et VAE sur MNIST
 
 ### 4.1 Données
-MNIST (fichiers IDX du dataset Kaggle) : 60 000 images d'entraînement et 10 000 de test, 28×28, normalisées dans [0, 1] et aplaties en vecteurs de 784 valeurs. Les 60 000 images d'entraînement sont découpées en **55 000 (train) / 5 000 (validation)** ; le jeu de test n'est utilisé que pour l'évaluation finale.
+MNIST (fichiers IDX du dataset Kaggle) : 60 000 images d'entraînement et 10 000 de test, 28×28, normalisées dans [0, 1] et aplaties en vecteurs de 784 valeurs. Les 60 000 images d'entraînement sont découpées en **55 000 (train) / 5 000 (validation)** ;
 
 ### 4.2 Architectures
 - **AE** : encodeur MLP 784 → 512 → 256 → `latent_dim`, décodeur symétrique, sortie sigmoïde. Loss : entropie croisée binaire (BCE) de reconstruction.
@@ -86,25 +75,18 @@ Comparaison avec des modèles à `latent_dim` = 2 (reconstruction sur le test) :
 
 **Reconstructions** (ligne 1 : originaux, ligne 2 : AE, ligne 3 : VAE avec z = mu)
 
-![Reconstructions](figures/reconstructions.png)
 
 **Échantillons du VAE** (z ~ N(0, I))
 
-![Échantillons VAE](figures/vae_samples.png)
 
 ### 4.5 Espace latent
 
 **Modèles retenus (projection PCA 2D depuis 32D pour l'AE et 16D pour le VAE)**
 
-![Espace latent PCA](figures/latent_space.png)
-
 **Modèles dédiés à `latent_dim` = 2**
-
-![Espace latent 2D](figures/latent_space_2d.png)
 
 **Décodage d'une grille de points de l'espace latent 2D**
 
-![Grille latente](figures/manifold_2d.png)
 
 ### 4.6 Conclusions de la partie 1
 
@@ -142,15 +124,10 @@ Observations (journal d'entraînement et courbes) :
 
 **Évolution des images générées (bruit fixe)**
 
-![Évolution](figures/gan_snapshots.png)
 
 ### 5.4 Données générées vs originales
 
-![Réelles vs générées](figures/real_vs_generated.png)
-
 **Interpolation dans l'espace latent**
-
-![Interpolation](figures/gan_interpolation.png)
 
 ### 5.5 Conclusions de la partie 2
 
@@ -159,15 +136,13 @@ Observations (journal d'entraînement et courbes) :
 - **Continuité latente** : l'interpolation entre deux bruits donne une transition progressive (du jaune texturé vers le blanc), donc le générateur a appris une fonction continue, mais le contenu reste pauvre.
 - **Causes possibles (hypothèses, non testées ici)** : dataset petit (2 872 images) et très hétérogène, architecture DCGAN simple, résolution réduite à 64×64, discriminateur plus fort que le générateur.
 - **Pistes d'amélioration** : label smoothing, augmentation de données, WGAN-GP ou spectral normalization, plus d'epochs, ajustement des learning rates, métrique FID pour une évaluation quantitative. Aucune de ces pistes n'a été essayée ici.
-- **Limites** : une seule exécution (une graine), pas de métrique quantitative (FID non calculé), évaluation essentiellement visuelle.
 
 ---
 
 ## 6. Synthèse personnelle
 
-_Brouillon fondé sur les résultats ci-dessus : à adapter avec vos propres mots._
 
-Ce lab m'a permis de prendre en main PyTorch pour construire et entraîner trois familles de modèles génératifs. Avec l'auto-encodeur, j'ai vu qu'un espace latent plus grand améliore la reconstruction, mais que cet espace n'a pas de structure garantie. Avec le VAE, j'ai compris le rôle de la reparamétrisation et du terme KL : le modèle perd en netteté de reconstruction (80,85 contre 58,56 sur le test) mais gagne un espace latent régularisé que l'on peut échantillonner pour générer de nouveaux chiffres. Avec le GAN, j'ai appris que l'entraînement est un jeu entre deux réseaux dont les loss ne mesurent pas directement la qualité des images : les courbes sont restées bornées alors que les images générées sont de qualité limitée et peu variées. Il faut donc toujours inspecter visuellement les résultats et, idéalement, utiliser une métrique comme le FID. J'ai aussi appris à organiser un travail reproductible (Colab, `kagglehub`, GitHub, README).
+Ce lab m'a permis de prendre en main PyTorch pour construire et entraîner trois familles de modèles génératifs. Avec l'auto-encodeur, j'ai vu qu'un espace latent plus grand améliore la reconstruction, mais que cet espace n'a pas de structure garantie. Avec le VAE, j'ai compris le rôle de la reparamétrisation et du terme KL : le modèle perd en netteté de reconstruction (80,85 contre 58,56 sur le test) mais gagne un espace latent régularisé que l'on peut échantillonner pour générer de nouveaux chiffres. Avec le GAN, j'ai appris que l'entraînement est un jeu entre deux réseaux dont les loss ne mesurent pas directement la qualité des images : les courbes sont restées bornées alors que les images générées sont de qualité limitée et peu variées. Il faut donc toujours inspecter visuellement les résultats et, idéalement, utiliser une métrique comme le FID.
 
 ## 7. Outils
 
